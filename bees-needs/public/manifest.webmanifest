@@ -1,0 +1,18 @@
+{
+	"name": "Bees Needs",
+	"short_name": "Bees Needs",
+	"description": "Urban beekeeping gear calculator and daily logistics manifest",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#faf6ef",
+	"theme_color": "#c8860a",
+	"orientation": "portrait-primary",
+	"icons": [
+		{
+			"src": "/icon.svg",
+			"sizes": "any",
+			"type": "image/svg+xml",
+			"purpose": "any maskable"
+		}
+	]
+}

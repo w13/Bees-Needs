@@ -1,0 +1,14 @@
+{
+	"name": "bees-needs-workspace",
+	"private": true,
+	"scripts": {
+		"build": "npm run build --prefix bees-needs",
+		"deploy": "npm run deploy --prefix bees-needs",
+		"dev": "npm run dev --prefix bees-needs",
+		"start": "npm run start --prefix bees-needs",
+		"test": "npm run test --prefix bees-needs",
+		"cf-typegen": "npm run cf-typegen --prefix bees-needs",
+		"db:migrate:local": "npm run db:migrate:local --prefix bees-needs",
+		"db:migrate:remote": "npm run db:migrate:remote --prefix bees-needs"
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"name": "bees-needs",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"build": "vite build",
+		"deploy": "npm run build && wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"cf-typegen": "wrangler types",
+		"db:migrate:local": "wrangler d1 migrations apply bees-needs-db --local",
+		"db:migrate:remote": "wrangler d1 migrations apply bees-needs-db --remote"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.12.4",
+		"@types/three": "^0.177.0",
+		"typescript": "^5.5.2",
+		"vite": "^6.3.5",
+		"vitest": "~3.2.0",
+		"wrangler": "^3.101.0"
+	},
+	"dependencies": {
+		"three": "^0.177.0"
+	}
+}

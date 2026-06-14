@@ -1,0 +1,28 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "bees-needs",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-06-13",
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "bees-needs-db",
+			"database_id": "2bcaf07d-2410-4b3c-b94e-e1b35a73dded",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "PHOTOS",
+			"bucket_name": "bees-needs-photos"
+		}
+	]
+}

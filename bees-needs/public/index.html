@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#c8860a">
+	<meta name="description" content="Urban beekeeping gear calculator — never leave essential equipment behind.">
+	<link rel="manifest" href="/manifest.webmanifest">
+	<link rel="icon" href="/icon.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="/icon.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/styles.css">
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+	<title>Bees Needs — Gear Calculator</title>
+</head>
+<body>
+	<div class="app">
+		<header class="header">
+			<div class="header-brand">
+				<img src="/icon.svg" alt="" class="logo" width="36" height="36">
+				<div>
+					<h1>Bees Needs</h1>
+					<p class="tagline">Urban apiary logistics</p>
+				</div>
+			</div>
+		</header>
+
+		<main>
+			<!-- Today: morning prep — alerts, plan visits, route, manifest -->
+			<section id="panel-today" class="panel active" role="tabpanel">
+				<div id="treatment-banner" class="banner banner-warn" hidden></div>
+				<div id="seasonal-prompts" class="card card-highlight" hidden>
+					<h2>Suggested this month</h2>
+					<ul id="prompt-list" class="prompt-list"></ul>
+				</div>
+				<div class="card">
+					<h2>Add site visit</h2>
+					<div id="site-weather" class="weather-chip" hidden></div>
+					<div class="field">
+						<span>Site</span>
+						<div id="site-picker"></div>
+					</div>
+					<div class="field">
+						<span>Task</span>
+						<div id="task-picker"></div>
+					</div>
+					<p id="playbook-desc" class="hint"></p>
+					<div id="variables" class="variables"></div>
+					<button id="add-task" class="btn btn-primary">Add to day plan</button>
+				</div>
+
+				<div class="card">
+					<h2>Today's visits <span id="task-count" class="badge">0</span></h2>
+					<ul id="task-list" class="task-list"></ul>
+					<div class="btn-row">
+						<button id="optimize-route" class="btn btn-secondary" disabled>Optimize route</button>
+						<button id="generate-manifest" class="btn btn-primary" disabled>Generate manifest</button>
+					</div>
+					<p class="hint workflow-hint">Optimize your route, then generate a manifest to load the truck.</p>
+				</div>
+			</section>
+
+			<!-- Field: at-the-hive work — 3D planner + logging -->
+			<section id="panel-field" class="panel" role="tabpanel" hidden>
+				<div class="card field-context">
+					<p class="field-context-label">Working at</p>
+					<div class="field">
+						<span>Site</span>
+						<div id="field-site-picker"></div>
+					</div>
+					<div class="field">
+						<span>Hive</span>
+						<div id="field-hive-picker"></div>
+					</div>
+				</div>
+				<div id="field-segment" class="field-segment-wrap"></div>
+				<div id="field-hive-panel">
+					<div id="hive-planner-root"></div>
+				</div>
+				<div id="field-log-panel" hidden>
+					<div id="records-content"></div>
+				</div>
+			</section>
+
+			<!-- Sites: registry + map -->
+			<section id="panel-sites" class="panel" role="tabpanel" hidden>
+				<button id="add-site-btn" class="btn btn-primary" style="margin-bottom:12px">+ Add Site</button>
+				<div id="add-site-form" class="card" hidden>
+					<h2>New Site</h2>
+					<label class="field">
+						<span>Name</span>
+						<input id="new-site-name" type="text" placeholder="e.g. Downtown Rooftop Apiary" required>
+					</label>
+					<label class="field">
+						<span>Address</span>
+						<input id="new-site-address" type="text" placeholder="e.g. 100 8 Ave SW, Calgary" required>
+					</label>
+					<label class="field">
+						<span>Constraints (comma-separated)</span>
+						<input id="new-site-constraints" type="text" placeholder="e.g. Gate code: 4821#, Call ahead">
+					</label>
+					<div class="field">
+						<span>Deep brood boxes</span>
+						<div id="new-site-deeps"></div>
+					</div>
+					<div class="field">
+						<span>Honey supers</span>
+						<div id="new-site-supers"></div>
+					</div>
+					<div class="field">
+						<span>Frames per box</span>
+						<div id="new-site-frames"></div>
+					</div>
+					<div style="display:flex;gap:8px">
+						<button id="save-new-site" class="btn btn-primary">Save</button>
+						<button id="cancel-new-site" class="btn btn-secondary">Cancel</button>
+					</div>
+				</div>
+				<div class="card sites-map-card">
+					<h2>Apiary map</h2>
+					<div id="sites-map" class="sites-map" role="region" aria-label="Map of apiary locations"></div>
+					<p id="sites-map-status" class="hint sites-map-status">Loading map…</p>
+				</div>
+				<div id="sites-list"></div>
+			</section>
+
+			<!-- Gear: truck manifest + warehouse inventory -->
+			<section id="panel-gear" class="panel" role="tabpanel" hidden>
+				<div class="card">
+					<h2>Manifest history</h2>
+					<ul id="manifest-history" class="history-list"></ul>
+				</div>
+				<div id="manifest-empty" class="empty-state">
+					<p>Generate a manifest from <strong>Today</strong> after planning your visits, or pick a past run below.</p>
+				</div>
+				<div id="manifest-content" hidden>
+					<p id="manifest-meta" class="manifest-meta"></p>
+					<div class="card card-highlight">
+						<h2>Truck loading list</h2>
+						<p class="hint">Master checklist — load everything before leaving the warehouse.</p>
+						<div id="shortage-warn" class="banner banner-warn" hidden></div>
+						<ul id="truck-list" class="gear-list"></ul>
+					</div>
+					<div id="site-breakdowns"></div>
+				</div>
+				<div id="inventory-panel"></div>
+			</section>
+
+			<!-- More: analytics + team chat -->
+			<section id="panel-more" class="panel" role="tabpanel" hidden>
+				<div id="more-segment" class="field-segment-wrap"></div>
+				<div id="more-insights-panel">
+					<div id="analytics-content"></div>
+				</div>
+				<div id="more-chat-panel" hidden>
+					<div id="chat-content"></div>
+				</div>
+			</section>
+		</main>
+
+		<nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+			<button class="nav-item active" data-tab="today" role="tab" aria-selected="true">
+				<span class="nav-icon" aria-hidden="true">☀️</span>
+				<span class="nav-label">Today</span>
+			</button>
+			<button class="nav-item" data-tab="field" role="tab" aria-selected="false">
+				<span class="nav-icon" aria-hidden="true">🐝</span>
+				<span class="nav-label">Field</span>
+			</button>
+			<button class="nav-item" data-tab="sites" role="tab" aria-selected="false">
+				<span class="nav-icon" aria-hidden="true">📍</span>
+				<span class="nav-label">Sites</span>
+			</button>
+			<button class="nav-item" data-tab="gear" role="tab" aria-selected="false">
+				<span class="nav-icon" aria-hidden="true">🚛</span>
+				<span class="nav-label">Gear</span>
+			</button>
+			<button class="nav-item" data-tab="more" role="tab" aria-selected="false">
+				<span class="nav-icon" aria-hidden="true">⋯</span>
+				<span class="nav-label">More</span>
+			</button>
+		</nav>
+	</div>
+
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+	<script src="/app.js" type="module"></script>
+	<script>
+		if ('serviceWorker' in navigator) {
+			navigator.serviceWorker.register('/sw.js');
+		}
+	</script>
+</body>
+</html>
